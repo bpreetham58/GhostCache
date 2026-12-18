@@ -47,26 +47,37 @@ GhostCache aims to overcome these limitations through intelligent, selective cac
 
 ```mermaid
 flowchart TD
-    A[Client / Dashboard] --> B[FastAPI Gateway]
-    B --> C[Session Manager]
-    C --> D[LLM Inference Engine]
-    D <--> E[KV Cache Manager]
-    B --> F[Forget Request]
-    F --> G[Dependency Analyzer]
-    E --> G
-    G --> H[Privacy Risk Engine]
-    H --> I[Adaptive Repair Planner]
-    I --> J[Selective Cache Repair]
-    J --> K[Leakage Verification]
-    K --> L{Verification Passed?}
-    L -->|Yes| M[Commit Repaired Cache]
-    L -->|No| N[Full Suffix Recomputation]
-    N --> M
-    M --> E
-    D --> O[Monitoring and Metrics]
-    J --> O
-    O --> A
+    A[User / Web Application] --> B[FastAPI Server]
+    B --> C{Request Type}
+
+    C -->|Generate| D[LLM Inference Engine]
+    D <--> E[(KV Cache)]
+    D --> F[Generated Response]
+
+    C -->|Forget| G[Identify Sensitive Information]
+    G --> H[Analyze Cache Dependencies]
+    E --> H
+    H --> I[Selective Cache Repair]
+    I --> J{Leakage Test Passed?}
+
+    J -->|Yes| L[Update KV Cache]
+    J -->|No| K[Full Suffix Recomputation]
+    K --> L
+    L --> E
 ```
+
+### Workflow
+
+1. **User Request:** Accepts text generation or selective forgetting requests.
+2. **LLM Inference:** Generates responses using cached representations.
+3. **Dependency Analysis:** Identifies potentially affected KV-cache entries.
+4. **Selective Repair:** Recomputes affected representations while preserving unrelated context.
+5. **Leakage Verification:** Tests for residual sensitive information.
+6. **Automatic Fallback:** Performs full affected-context recomputation if verification fails.
+7. **Cache Update:** Continues inference using the updated KV cache.
+
+This architecture aims to minimize unnecessary computation while improving privacy and preserving contextual information.
+
 
 ## What Makes GhostCache Different?
 
